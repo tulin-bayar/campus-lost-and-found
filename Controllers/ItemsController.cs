@@ -26,24 +26,38 @@ namespace WebApplication1.Controllers
 
             return Ok(items);
         }
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetItem(int id)
+        {
+            var item = await _context.Items
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item => item.Id == id);
+
+            if (item == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(item);
+        }
         [HttpPost]
-public async Task<IActionResult> CreateItem(CreateItemDto dto)
-{
-    var item = new Item
-    {
-        Title = dto.Title,
-        Description = dto.Description,
-        Type = dto.Type,
-        Category = dto.Category,
-        Color = dto.Color,
-        Location = dto.Location,
-        EventDate = dto.EventDate
-    };
+        public async Task<IActionResult> CreateItem(CreateItemDto dto)
+        {
+            var item = new Item
+            {
+                Title = dto.Title,
+                Description = dto.Description,
+                Type = dto.Type,
+                Category = dto.Category,
+                Color = dto.Color,
+                Location = dto.Location,
+                EventDate = dto.EventDate
+            };
 
-    _context.Items.Add(item);
-    await _context.SaveChangesAsync();
+            _context.Items.Add(item);
+            await _context.SaveChangesAsync();
 
-    return StatusCode(201, item);
-}
+            return CreatedAtAction(nameof(GetItem), new { id = item.Id }, item);
+        }
     }
 }
