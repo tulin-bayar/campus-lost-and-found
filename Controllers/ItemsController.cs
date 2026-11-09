@@ -21,7 +21,8 @@ namespace WebApplication1.Controllers
 public async Task<IActionResult> GetItems(
     [FromQuery] string? color = null,
     [FromQuery] string? category = null,
-    [FromQuery] ItemType? type = null)
+    [FromQuery] ItemType? type = null,
+    [FromQuery] string? location = null)
 {
     var query = _context.Items.AsNoTracking();
 
@@ -39,6 +40,11 @@ if (type.HasValue)
 {
     var selectedType = type.Value;
     query = query.Where(item => item.Type == selectedType);
+}
+if (!string.IsNullOrWhiteSpace(location))
+{
+    var selectedLocation = location.Trim().ToLowerInvariant();
+    query = query.Where(item => item.Location.ToLower() == selectedLocation);
 }
     var items = await query.ToListAsync();
     return Ok(items);
