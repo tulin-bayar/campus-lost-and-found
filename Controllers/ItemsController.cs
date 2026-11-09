@@ -17,15 +17,32 @@ namespace WebApplication1.Controllers
             _context = context;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetItems()
-        {
-            var items = await _context.Items
-                .AsNoTracking()
-                .ToListAsync();
+      [HttpGet]
+public async Task<IActionResult> GetItems(
+    [FromQuery] string? color = null,
+    [FromQuery] string? category = null,
+    [FromQuery] ItemType? type = null)
+{
+    var query = _context.Items.AsNoTracking();
 
-            return Ok(items);
-        }
+   if (!string.IsNullOrWhiteSpace(color))
+{
+    var selectedColor = color.Trim().ToLowerInvariant();
+    query = query.Where(item => item.Color.ToLower() == selectedColor);
+}
+    if (!string.IsNullOrWhiteSpace(category))
+{
+    var selectedCategory = category.Trim().ToLowerInvariant();
+    query = query.Where(item => item.Category.ToLower() == selectedCategory);
+}
+if (type.HasValue)
+{
+    var selectedType = type.Value;
+    query = query.Where(item => item.Type == selectedType);
+}
+    var items = await query.ToListAsync();
+    return Ok(items);
+}
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetItem(int id)
         {
