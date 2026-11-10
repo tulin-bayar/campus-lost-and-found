@@ -17,44 +17,79 @@ namespace WebApplication1.Controllers
             _context = context;
         }
 
-      [HttpGet]
+      
+[HttpGet]
 public async Task<IActionResult> GetItems(
     [FromQuery] string? color = null,
     [FromQuery] string? category = null,
     [FromQuery] ItemType? type = null,
     [FromQuery] string? location = null,
-    [FromQuery] DateOnly? eventDate = null)
+    [FromQuery] DateOnly? eventDate = null,
+    [FromQuery] string? search = null,
+    [FromQuery] DateOnly? fromDate = null,
+    [FromQuery] DateOnly? toDate = null)
 {
+    if (fromDate is DateOnly start && toDate is DateOnly end && start > end)
+    {
+        return BadRequest("fromDate must be on or before toDate.");
+    }
+
     var query = _context.Items.AsNoTracking();
 
-   if (!string.IsNullOrWhiteSpace(color))
-{
-    var selectedColor = color.Trim().ToLowerInvariant();
-    query = query.Where(item => item.Color.ToLower() == selectedColor);
-}
+    if (!string.IsNullOrWhiteSpace(color))
+    {
+        var selectedColor = color.Trim().ToLowerInvariant();
+        query = query.Where(item => item.Color.ToLower() == selectedColor);
+    }
+
     if (!string.IsNullOrWhiteSpace(category))
-{
-    var selectedCategory = category.Trim().ToLowerInvariant();
-    query = query.Where(item => item.Category.ToLower() == selectedCategory);
-}
-if (type.HasValue)
-{
-    var selectedType = type.Value;
-    query = query.Where(item => item.Type == selectedType);
-}
-if (!string.IsNullOrWhiteSpace(location))
-{
-    var selectedLocation = location.Trim().ToLowerInvariant();
-    query = query.Where(item => item.Location.ToLower() == selectedLocation);
-}
-if (eventDate.HasValue)
-{
-    var selectedDate = eventDate.Value;
-    query = query.Where(item => item.EventDate == selectedDate);
-}
-    var items = await query.ToListAsync();
+    {
+        var selectedCategory = category.Trim().ToLowerInvariant();
+        query = query.Where(item => item.Category.ToLower() == selectedCategory);
+    }
+
+    if (type is ItemType selectedType)
+    {
+        query = query.Where(item => item.Type == selectedType);
+    }
+
+    if (!string.IsNullOrWhiteSpace(location))
+    {
+        var selectedLocation = location.Trim().ToLowerInvariant();
+        query = query.Where(item => item.Location.ToLower() == selectedLocation);
+    }
+
+    if (eventDate is DateOnly selectedDate)
+    {
+        query = query.Where(item => item.EventDate == selectedDate);
+    }
+
+    if (!string.IsNullOrWhiteSpace(search))
+    {
+        var searchTerm = search.Trim().ToLowerInvariant();
+        query = query.Where(item =>
+            item.Title.ToLower().Contains(searchTerm) ||
+            item.Description.ToLower().Contains(searchTerm));
+    }
+
+    if (fromDate is DateOnly firstDate)
+    {
+        query = query.Where(item => item.EventDate >= firstDate);
+    }
+
+    if (toDate is DateOnly lastDate)
+    {
+        query = query.Where(item => item.EventDate <= lastDate);
+    }
+
+    var items = await query
+        .OrderByDescending(item => item.CreatedAt)
+        .ThenByDescending(item => item.Id)
+        .ToListAsync();
+
     return Ok(items);
 }
+
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetItem(int id)
         {
