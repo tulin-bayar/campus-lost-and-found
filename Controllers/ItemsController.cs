@@ -22,7 +22,8 @@ public async Task<IActionResult> GetItems(
     [FromQuery] string? color = null,
     [FromQuery] string? category = null,
     [FromQuery] ItemType? type = null,
-    [FromQuery] string? location = null)
+    [FromQuery] string? location = null,
+    [FromQuery] DateOnly? eventDate = null)
 {
     var query = _context.Items.AsNoTracking();
 
@@ -45,6 +46,11 @@ if (!string.IsNullOrWhiteSpace(location))
 {
     var selectedLocation = location.Trim().ToLowerInvariant();
     query = query.Where(item => item.Location.ToLower() == selectedLocation);
+}
+if (eventDate.HasValue)
+{
+    var selectedDate = eventDate.Value;
+    query = query.Where(item => item.EventDate == selectedDate);
 }
     var items = await query.ToListAsync();
     return Ok(items);
