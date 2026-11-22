@@ -81,12 +81,80 @@ Expected result:
 - No tables are displayed before EF Core migrations are applied.
 
 Status: PASSED
+ ## 7. Application Validation (Backend Integration)
 
-## 7. Application Validation (Backend Integration Required)
+**Test:** Run the ASP.NET Core backend connected to the Docker PostgreSQL database.
 
-These tests should be completed after the backend API is connected:
+### 7.1 Valid Listing Creation
 
-- A valid listing can be created.
-- A listing with an empty title is rejected.
-- An empty listing list is handled correctly.
-- Listing data can be retrieved from PostgreSQL.
+- Endpoint: `POST /api/items`
+- Expected result: `201 Created`
+- Actual result: Listing created successfully with ID 1.
+- Status: PASSED
+
+### 7.2 Empty Title Validation
+
+- Endpoint: `POST /api/items`
+- Test data: Empty title.
+- Expected result: `400 Bad Request`
+- Actual result: Validation error: "The Title field is required."
+- Status: PASSED
+
+### 7.3 Empty Listing List
+
+- Endpoint: `GET /api/items`
+- Expected result: `200 OK` with an empty array (`[]`) when no listings exist.
+- Actual result: Empty array returned before creating the test listing.
+- Status: PASSED
+
+### 7.4 Retrieve All Listings
+
+- Endpoint: `GET /api/items`
+- Expected result: `200 OK`
+- Actual result: Existing listing returned successfully.
+- Status: PASSED
+
+### 7.5 Retrieve Listing by ID
+
+- Endpoint: `GET /api/items/1`
+- Expected result: `200 OK`
+- Actual result: Correct listing returned.
+- Status: PASSED
+
+### 7.6 PostgreSQL Data Verification
+
+- SQL: `SELECT * FROM "Items";`
+- Expected result: Created listing is stored in PostgreSQL.
+- Actual result: Listing with ID 1 was found.
+- Status: PASSED
+
+## 8. Backend Filters and Sorting Tests
+
+All filter and sorting tests were performed using Swagger UI.
+
+| Test | Request | Expected Result | Actual Result |
+|---|---|---|---|
+| Search Filter | GET /api/items?search=student | 200 OK | PASSED |
+| Color Filter | GET /api/items?color=Blue | 200 OK | PASSED |
+| Category Filter | GET /api/items?category=Documents | 200 OK | PASSED |
+| Type Filter | GET /api/items?type=1 | 200 OK | PASSED |
+| Location Filter | GET /api/items?location=University Library | 200 OK | PASSED |
+| EventDate Filter | GET /api/items?eventDate=2026-11-20 | 200 OK | PASSED |
+| Date Range Filter | GET /api/items?fromDate=2026-11-20&toDate=2026-11-20 | 200 OK | PASSED |
+| Invalid Date Range | GET /api/items?fromDate=2026-11-21&toDate=2026-11-20 | 400 Bad Request | PASSED |
+| Sorting | GET /api/items | 200 OK | PASSED |
+
+### Sorting Verification
+
+The API automatically sorts items by creation date in descending order using `OrderByDescending(item => item.CreatedAt)`.
+
+When two items were retrieved, the newest item (ID: 34) appeared first, followed by the older item (ID: 1).
+
+### Test Data
+
+Two items were used to verify filtering and sorting:
+
+- ID 1: Lost Student ID Card
+- ID 34: Found Black Backpack
+
+All backend filter and sorting tests passed successfully.
