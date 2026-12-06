@@ -109,3 +109,63 @@ Running `docker compose down` does not delete this volume.
 Docker automatically checks whether PostgreSQL is ready using `pg_isready`.
 
 The container should display `healthy` when the database is ready to accept connections.
+## Run the Backend with the Compose Database
+
+Run these commands from the folder containing WebApplication1.csproj.
+
+### 1. Start PostgreSQL
+
+Create your local .env file from .env.example if it does not exist.
+Set POSTGRES_PASSWORD to your own password.
+
+```powershell
+docker compose up -d
+docker compose ps
+```
+
+Wait until the database is healthy.
+
+### 2. Configure the Backend Connection
+
+The backend does not automatically read the Compose .env file.
+Configure its connection separately through .NET User Secrets.
+
+Replace YOUR_PASSWORD with the same password used in .env.
+Do not commit or share the real connection string.
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=campus_lost_found;Username=campus_user;Password=YOUR_PASSWORD" --project WebApplication1.csproj
+```
+
+### 3. Apply Migrations
+
+```powershell
+dotnet tool restore
+dotnet ef database update --project WebApplication1.csproj
+```
+
+The repository uses dotnet-ef 8.0.11 with EF Core 8 packages.
+
+### 4. Start the API
+
+```powershell
+dotnet run --project WebApplication1.csproj
+```
+
+Use the address printed in the terminal:
+
+- Swagger: /swagger/index.html
+- Items: /api/items
+
+An empty database returns [] from GET /api/items.
+See api-contract.md for request formats and available endpoints.
+
+### Database Restart
+
+Restarting PostgreSQL interrupts active database connections.
+Wait for the database to become healthy before retrying API requests.
+If necessary, restart the backend.
+
+The earlier local campus-postgres container uses host port 5433.
+This Compose setup uses host port 5432 and a separate named volume.
+Data is not automatically transferred between them.
