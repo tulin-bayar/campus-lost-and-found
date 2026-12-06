@@ -158,3 +158,45 @@ Two items were used to verify filtering and sorting:
 - ID 34: Found Black Backpack
 
 All backend filter and sorting tests passed successfully.
+## 9. Integration Verification — 2026-12-06
+
+Verified by Tülin Bayar.
+
+### Environment
+
+- Backend target: net8.0
+- Development SDK: 10.0.404
+- PostgreSQL: 16, started through Docker Compose
+- Database container: campus-lost-and-found-db
+- Host database port: 5432
+- Backend connection string stored in .NET User Secrets
+- Local database password stored in an ignored .env file
+
+### Results
+
+| Test | Observed result | Status |
+|---|---|---|
+| Apply EF Core migrations to the Compose database | InitialCreate applied successfully; Items table created | PASSED |
+| Create an item in the Compose database | Found black backpack created with ID 1 | PASSED |
+| Read items through the API | GET /api/items returned the created backpack | PASSED |
+| Restart the database container | The same item remained available after restart | PASSED |
+| Create an item without eventDate | 400 with "The EventDate field is required." | PASSED |
+| Create an item with a valid eventDate | 201 with the created item and Location header | PASSED |
+| CORS preflight from http://localhost:5173 | 204 with the matching Access-Control-Allow-Origin header | PASSED |
+
+The eventDate validation and CORS checks were performed before switching
+to the new Compose database. Creation and retrieval were then verified
+against the Compose database.
+
+### Restart Observation
+
+After restarting PostgreSQL, an API request encountered a transient
+database connection error. A subsequent request successfully returned
+the existing item. Data was preserved; uninterrupted API availability
+during a database restart has not been established.
+
+### Remaining Integration Tests
+
+- Frontend requests from the actual application.
+- Matching integration after the code is available.
+- Deployment and testing in the cloud environment.
