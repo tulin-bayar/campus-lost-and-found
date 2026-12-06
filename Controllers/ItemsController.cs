@@ -115,7 +115,7 @@ public async Task<IActionResult> GetItems(
                 Category = dto.Category,
                 Color = dto.Color,
                 Location = dto.Location,
-                EventDate = dto.EventDate
+                EventDate = dto.EventDate!.Value
             };
 
             _context.Items.Add(item);

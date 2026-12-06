@@ -23,6 +23,7 @@ namespace WebApplication1.DTOs
         [Required]
         public string Location { get; set; } = string.Empty;
 
-        public DateOnly EventDate { get; set; }
+        [Required]
+        public DateOnly? EventDate { get; set; }
     }
 }
