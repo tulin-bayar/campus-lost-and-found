@@ -16,14 +16,32 @@ async function getJson(url, opts) {
   if (!r.ok) throw Object.assign(new Error(body.message || "Request failed"), { status: r.status, body });
   return body;
 }
-
+function normalizeItem(item) {
+  return {
+    ...item,
+    type: item.type === 1 ? "Lost"
+      : item.type === 2 ? "Found"
+      : item.type
+  };
+}
 async function load() {
   try {
     lookups = await getJson("mock/lookups.json");       // Will change once the API has a categories/locations endpoint
     const data = useMock ? await getJson("mock/items.json") : await getJson(`${apiBase}/items`);
-    items = data.items;
-    fillSelect($("fCat"), lookups.categories, "All categories");
-    fillSelect($("fLoc"), lookups.locations, "All locations");
+    const list = Array.isArray(data) ? data : data.items;
+    items = list.map(normalizeItem);
+    const categories = [...new Set([
+  ...lookups.categories,
+  ...items.map(i => i.category)
+])].sort();
+
+const locations = [...new Set([
+  ...lookups.locations,
+  ...items.map(i => i.location)
+])].sort();
+
+fillSelect($("fCat"), categories, "All categories");
+fillSelect($("fLoc"), locations, "All locations");
     fillSelect($("category"), lookups.categories);
     fillSelect($("location"), lookups.locations);
     $("color").replaceChildren(...lookups.colors.map((c) => new Option(c, c)));
@@ -62,10 +80,13 @@ function titleEl(i) {
 }
 
 function render() {
-  const open = (t) => items.filter((i) => i.type === t && i.status === "Open").length;
-  $("statLost").textContent = open("Lost");
-  $("statFound").textContent = open("Found");
-  $("statResolved").textContent = items.filter((i) => i.status === "Resolved").length;
+$("statLost").textContent =
+  items.filter((i) => i.type === "Lost").length;
+
+$("statFound").textContent =
+  items.filter((i) => i.type === "Found").length;
+
+$("statResolved").textContent = items.length;
 
   const q = $("fSearch").value.trim().toLowerCase();
   const t = $("fType").value, c = $("fCat").value, l = $("fLoc").value;
@@ -110,11 +131,33 @@ function setError(field, msg) {
 
 function validate(d) {
   const e = {};
+  if (!d.description.trim()) e.description = "Description is required.";
   if (!d.title.trim()) e.title = "Title is required.";
   if (!d.category) e.category = "Choose a category.";
   if (!d.location) e.location = "Choose a location.";
-  if (!d.eventDate) e.eventDate = "Choose a date.";
-  else if (d.eventDate > new Date().toISOString().slice(0, 10)) e.eventDate = "Date cannot be in the future.";
+  if (!d.eventDate) {
+  e.eventDate = "Date is required.";
+} else {
+  const parsed = new Date(d.eventDate + "T00:00:00Z");
+  const valid =
+    /^\d{4}-\d{2}-\d{2}$/.test(d.eventDate) &&
+    !Number.isNaN(parsed.getTime()) &&
+    parsed.toISOString().slice(0, 10) === d.eventDate;
+
+  if (!valid) {
+    e.eventDate = "Enter a valid date as YYYY-MM-DD.";
+  } else {
+    const now = new Date();
+    const today = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0")
+    ].join("-");
+
+    if (d.eventDate > today)
+      e.eventDate = "Date cannot be in the future.";
+  }
+}
   return e;
 }
 
@@ -133,18 +176,33 @@ $("itemForm").addEventListener("submit", async (ev) => {
   try {
     const saved = useMock
       ? { ...d, id: Date.now(), status: "Open", ownerId: "me", createdAt: new Date().toISOString() }
-      : await getJson(`${apiBase}/items`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
-    items.unshift(saved);
+      : await getJson(`${apiBase}/items`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+  ...d,
+  type: d.type === "Lost" ? 1 : 2
+}) });
+    items.unshift(normalizeItem(saved));
     if (window.afterSave) await window.afterSave(saved);
     bootstrap.Modal.getInstance($("itemModal")).hide();
     ev.target.reset();
     render();
     toast("Item saved.");
   } catch (e) {
-    const fe = e.body && e.body.fieldErrors;
-    if (fe) Object.entries(fe).forEach(([k, m]) => setError(k, m));
-    else if (e.status === 401) $("formError").textContent = "Log in to post an item.";
-    else $("formError").textContent = e.message;
+   const errors = e.body?.errors || e.body?.fieldErrors;
+
+if (errors) {
+  Object.entries(errors).forEach(([key, messages]) => {
+    const field = key.charAt(0).toLowerCase() + key.slice(1);
+    const message = Array.isArray(messages)
+      ? messages.join(" ")
+      : String(messages);
+
+    setError(field, message);
+  });
+} else {
+  $("formError").textContent = e.status === 401
+    ? "Log in to post an item."
+    : e.message;
+}
   }
 });
 

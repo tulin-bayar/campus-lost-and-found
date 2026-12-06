@@ -26,8 +26,8 @@ async function showDetail(id) {
   try {
     const item = useMock ? items.find((i) => String(i.id) === id) : await getJson(`${apiBase}/items/${id}`);
     if (!item) throw Object.assign(new Error("Item not found."), { status: 404 });
-    box.replaceChildren(back(), detailCard(item));
-    loadMatches(item);
+    box.replaceChildren(back(), detailCard(normalizeItem(item)));
+    if (useMock) loadMatches(item);
   } catch (e) {
     box.replaceChildren(back(), el("p", "text-danger", e.status === 404 ? "Item not found." : e.message));
   }
@@ -40,7 +40,7 @@ function detailCard(i) {
     el("h1", "h3 mt-2", i.title), photo,
     el("p", "mb-1", i.description || "No description."),
     el("p", "meta mb-1", `Category: ${i.category} | Color: ${i.color} | Location: ${i.location}`),
-    el("p", "meta", `Date: ${i.eventDate} | Status: ${i.status}`),
+    el("p", "meta", `Date: ${fmtDate(i.eventDate)}`),
     claimSection(i), el("div", "mt-4", ""));
   c.lastChild.id = "matches";
   return c;
