@@ -1,0 +1,11 @@
+{
+  "items": [
+    {"id":1,"title":"Phone with black case","description":"Has a small sticker on the back.","type":"Lost","status":"Open","color":"Black","eventDate":"2026-11-16","ownerId":"u2","createdAt":"2026-11-16T10:20:00Z","category":"Phone","location":"Library"},
+    {"id":2,"title":"Blue wallet found","description":"Was on a table near the cafeteria entrance.","type":"Found","status":"Open","color":"Blue","eventDate":"2026-11-17","ownerId":"u3","createdAt":"2026-11-17T12:05:00Z","category":"Wallet","location":"Cafeteria"},
+    {"id":3,"title":"Keychain (3 keys)","description":"Keychain with a red strap.","type":"Lost","status":"Open","color":"Red","eventDate":"2026-11-12","ownerId":"u2","createdAt":"2026-11-12T08:40:00Z","category":"Keys","location":"Engineering Building"},
+    {"id":4,"title":"Gray backpack","description":"Contains notebooks, found in front of Block B.","type":"Found","status":"Open","color":"Gray","eventDate":"2026-11-18","ownerId":"u3","createdAt":"2026-11-18T15:30:00Z","category":"Bag","location":"Engineering Building"},
+    {"id":5,"title":"White wireless earbuds","description":"Lost together with the charging case.","type":"Lost","status":"Open","color":"White","eventDate":"2026-11-14","ownerId":"u2","createdAt":"2026-11-14T19:10:00Z","category":"Headphones","location":"Gym"},
+    {"id":6,"title":"Green jacket","description":"Returned to owner.","type":"Found","status":"Resolved","color":"Green","eventDate":"2026-11-05","ownerId":"u3","createdAt":"2026-11-05T09:00:00Z","category":"Clothing","location":"Main Entrance"}
+  ],
+  "totalCount": 6, "page": 1, "pageSize": 20
+}

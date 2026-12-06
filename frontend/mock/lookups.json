@@ -1,0 +1,31 @@
+{
+  "categories": [
+    "Phone",
+    "Wallet",
+    "Keys",
+    "Bag",
+    "Books / Notebooks",
+    "Headphones",
+    "Clothing",
+    "Other"
+  ],
+  "locations": [
+    "Library",
+    "Cafeteria",
+    "Engineering Building",
+    "Gym",
+    "Dormitory",
+    "Main Entrance"
+  ],
+  "colors": [
+    "Black",
+    "White",
+    "Gray",
+    "Blue",
+    "Red",
+    "Green",
+    "Yellow",
+    "Brown",
+    "Other"
+  ]
+}
