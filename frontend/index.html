@@ -15,7 +15,8 @@
   <div class="container d-flex justify-content-between align-items-center py-3">
     <a class="brand" href="#/"><i class="bi bi-geo-alt-fill"></i> Campus Lost &amp; Found</a>
     <div class="d-flex gap-2">
-      <a class="btn btn-ghost btn-sm" id="authLink" href="#/login">Log in</a>
+      <a class="btn btn-ghost btn-sm d-none"
+   id="authLink" href="#/login">Log in</a>
       <button class="btn btn-accent btn-sm" data-bs-toggle="modal" data-bs-target="#itemModal"><i class="bi bi-plus-lg"></i> Post an item</button>
     </div>
   </div>
@@ -26,15 +27,15 @@
     <div class="container">
       <p class="eyebrow">University lost &amp; found</p>
       <h1>Lost something on campus?<br>Let&rsquo;s get it back to you.</h1>
-      <p class="hero-lead">Post what you lost or found. We suggest likely matches, and owners are verified before anything is handed over.</p>
+      <p class="hero-lead">Post what you lost or found and browse items reported on campus.</p>
       <div class="d-flex flex-wrap gap-2">
         <button class="btn btn-accent btn-lg" data-bs-toggle="modal" data-bs-target="#itemModal" data-post="Lost">I lost something</button>
         <button class="btn btn-outline-light btn-lg" data-bs-toggle="modal" data-bs-target="#itemModal" data-post="Found">I found something</button>
       </div>
       <dl class="stats">
         <div><dd id="statLost">0</dd><dt>Items reported lost</dt></div>
-        <div><dd id="statFound">0</dd><dt>Items waiting to be claimed</dt></div>
-        <div><dd id="statResolved">0</dd><dt>Returned to owners</dt></div>
+        <div><dd id="statFound">0</dd><dt>Items reported found</dt></div>
+        <div><dd id="statResolved">0</dd><dt>Total items</dt></div>
       </dl>
     </div>
   </section>
@@ -91,10 +92,13 @@
         <div class="col-6"><label class="form-label" for="category">Category</label><select class="form-select" id="category" name="category"></select><div class="invalid-feedback"></div></div>
         <div class="col-6"><label class="form-label" for="location">Campus location</label><select class="form-select" id="location" name="location"></select><div class="invalid-feedback"></div></div>
         <div class="col-6"><label class="form-label" for="color">Color</label><select class="form-select" id="color" name="color"></select><div class="invalid-feedback"></div></div>
-        <div class="col-6"><label class="form-label" for="eventDate">Date</label><input type="date" class="form-control" id="eventDate" name="eventDate"><div class="invalid-feedback"></div></div>
+        <div class="col-6"><label class="form-label" for="eventDate">Date</label><input type="text" class="form-control"
+       id="eventDate" name="eventDate"
+       placeholder="YYYY-MM-DD"
+       maxlength="10"><div class="invalid-feedback"></div></div>
       </div>
-      <div><label class="form-label" for="photo">Photo (optional, JPG or PNG, max 5 MB)</label>
-        <input type="file" class="form-control" id="photo" accept="image/jpeg,image/png">
+      <div><label class="form-label" for="photo">Photo upload — coming soon</label>
+        <input type="file" class="form-control" id="photo" accept="image/jpeg,image/png" disabled>
         <img id="photoPreview" class="img-fluid rounded mt-2 d-none" style="max-height:12rem" alt="Photo preview">
         <div class="text-danger small" id="photoError"></div></div>
       <div class="text-danger small" id="formError" role="alert"></div>

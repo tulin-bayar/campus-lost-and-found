@@ -1,2 +1,4 @@
-// The API address is changed only here. Set useMock=false once the Nginx proxy is ready.
-window.APP_CONFIG = { useMock: true, apiBase: "/api" };
+window.APP_CONFIG = {
+  useMock: false,
+  apiBase: "http://localhost:5291/api"
+};
