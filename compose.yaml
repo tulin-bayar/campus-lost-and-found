@@ -1,27 +1,48 @@
-
 services:
   db:
     image: postgres:16
     container_name: campus-lost-and-found-db
     restart: unless-stopped
-
     environment:
       POSTGRES_DB: campus_lost_found
       POSTGRES_USER: campus_user
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-
     ports:
       - "5432:5432"
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U campus_user -d campus_lost_found"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: campus-api:local
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=campus_lost_found;Username=campus_user;Password=${POSTGRES_PASSWORD}"
+    ports:
+      - "127.0.0.1:5292:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    image: campus-frontend:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8085:80"
+    depends_on:
+      - api
 
 volumes:
   postgres_data:

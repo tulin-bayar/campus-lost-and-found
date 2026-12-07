@@ -36,6 +36,13 @@ async function showDetail(id) {
 function detailCard(i) {
   const c = el("article", "item");
   const photo = visual(i, "detail-visual");
+  if (photo.tagName === "IMG") {
+  const link = el("a", "d-block", "Open full-size photo");
+  link.href = photo.src;
+  link.target = "_blank";
+  link.rel = "noopener";
+  photo.addEventListener("click", () => link.click());
+  }
   c.append(el("span", "tag " + i.type, i.type === "Lost" ? "Lost" : "Found"),
     el("h1", "h3 mt-2", i.title), photo,
     el("p", "mb-1", i.description || "No description."),
@@ -148,8 +155,23 @@ $("photo").addEventListener("change", () => {
 });
 $("itemForm").addEventListener("reset", () => clearPhoto());
 window.afterSave = async (saved) => {
-  const f = $("photo").files[0];
-  if (!f || useMock) return;
-  try { const fd = new FormData(); fd.append("file", f); await post(`${apiBase}/items/${saved.id}/images`, fd, true); }
-  catch (e) { toast("Item saved, but the photo upload failed."); }
+  const file = $("photo").files[0];
+  if (!file || useMock) return true;
+
+  try {
+    const fd = new FormData();
+    fd.append("file", file);
+
+    await post(`${apiBase}/items/${saved.id}/photo`, fd, true);
+
+    const refreshed = await getJson(`${apiBase}/items/${saved.id}`);
+    const index = items.findIndex((item) => item.id === saved.id);
+
+    if (index !== -1) items[index] = normalizeItem(refreshed);
+
+    return true;
+  } catch (e) {
+    console.error("Photo upload failed:", e);
+    return false;
+  }
 };
