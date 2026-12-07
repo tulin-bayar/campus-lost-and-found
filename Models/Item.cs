@@ -19,5 +19,7 @@ namespace WebApplication1.Models
         public DateOnly EventDate { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public string? PhotoKey { get; set; }
     }
 }

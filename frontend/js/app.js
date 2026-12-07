@@ -60,7 +60,9 @@ function fillSelect(sel, list, first) {
 const ICONS = { "Phone": "phone", "Wallet": "wallet2", "Keys": "key", "Bag": "backpack", "Books / Notebooks": "journal-text", "Headphones": "headphones", "Clothing": "tag", "Other": "box-seam" };
 
 function visual(i, cls) {
-  const url = i.images && i.images[0] && i.images[0].url;
+  const url = i.photoKey
+  ? `${apiBase}/items/${i.id}/photo`
+  : i.images?.[0]?.url;
   if (url) { const im = el("img", cls); im.src = url; im.alt = i.title; return im; }
   const d = el("div", `${cls} visual ${i.type}`);
   d.append(el("i", "bi bi-" + (ICONS[i.category] || "box-seam")));
@@ -181,11 +183,15 @@ $("itemForm").addEventListener("submit", async (ev) => {
   type: d.type === "Lost" ? 1 : 2
 }) });
     items.unshift(normalizeItem(saved));
-    if (window.afterSave) await window.afterSave(saved);
+    const photoUploaded = window.afterSave
+  ? await window.afterSave(saved)
+  : true;
     bootstrap.Modal.getInstance($("itemModal")).hide();
     ev.target.reset();
     render();
-    toast("Item saved.");
+    toast(photoUploaded
+  ? "Item saved."
+  : "Item saved, but the photo upload failed.");
   } catch (e) {
    const errors = e.body?.errors || e.body?.fieldErrors;
 
